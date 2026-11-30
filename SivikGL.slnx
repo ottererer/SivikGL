@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="SivikGL/SivikGL.vcxproj" Id="2a76d7e2-3763-41f1-a18b-720e9a62d643" />
+</Solution>
