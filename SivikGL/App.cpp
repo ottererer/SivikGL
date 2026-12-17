@@ -35,7 +35,7 @@ void App::update(HWND window, float deltaTime)
 {
 	fpsAccumulator += deltaTime;
 	++fpsFrames;
-	if (fpsAccumulator >= 1.0) {
+	if (fpsAccumulator >= 0.5) {
 		double fps = static_cast<double>(fpsFrames) / fpsAccumulator;
 		std::string title = "SivikGL - FPS: " + std::to_string(static_cast<int>(fps));
 		SetWindowTextA(window, title.c_str());

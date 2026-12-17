@@ -43,19 +43,33 @@ namespace sgl
 		{
 			return;
 		}
-		for (int x = static_cast<int>(topLeft.x); x <= static_cast<int>(bottomRight.x + 0.5f); ++x)
+		float invArea = 1.f / area;
+
+		float dxAlpha = (b.y - c.y) * invArea, dyAlpha = (c.x - b.x) * invArea;
+		float dxbeta = (c.y - a.y) * invArea, dyBeta = (a.x - c.x) * invArea;
+		float dxGamma = (a.y - b.y) * invArea, dyGamma = (b.x - a.x) * invArea;
+
+		Vec2 start = Vec2{ topLeft.x + 0.5f, topLeft.y + 0.5f };
+		float alphaRow = sgl::cross(c - b, start - b) * invArea;
+		float betaRow = sgl::cross(a - c, start - c) * invArea;
+		float gammaRow = sgl::cross(b - a, start - a) * invArea;
+
+		for (int y = static_cast<int>(topLeft.y); y <= static_cast<int>(bottomRight.y + 0.5f); ++y)
 		{
-			for (int y = static_cast<int>(topLeft.y); y <= static_cast<int>(bottomRight.y + 0.5f); ++y)
+			float alpha = alphaRow, beta = betaRow, gamma = gammaRow;
+			for (int x = static_cast<int>(topLeft.x); x <= static_cast<int>(bottomRight.x + 0.5f); ++x)
 			{
-				Vec2 p{ static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f };
-				float alpha = sgl::cross(c - b, p - b) / area;
-				float beta = sgl::cross(a - c, p - c) / area;
-				float gamma = sgl::cross(b - a, p - a) / area;
 				if (alpha >= 0.f && beta >= 0.f && gamma >= 0.f)
 				{
-					frameBuffer.putPixel(p, frameBuffer.color(127, 127, 127));
+					frameBuffer.putPixel(x, y, frameBuffer.color(127, 127, 127));
 				}
+				alpha += dxAlpha;
+				beta += dxbeta;
+				gamma += dxGamma;
 			}
+			alphaRow += dyAlpha;
+			betaRow += dyBeta;
+			gammaRow += dyGamma;
 		}
 	}
 }
