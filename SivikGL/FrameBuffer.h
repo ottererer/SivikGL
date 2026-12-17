@@ -20,9 +20,21 @@ namespace sgl
 
 		void gradient();
 
+		Vec2 clampCoordinate(Vec2 v)
+		{  
+			float widthF = static_cast<float>(width);
+			float heightF = static_cast<float>(height);
+
+			if (v.x < 0.f) v.x = 0.f;
+			if (v.y < 0.f) v.y = 0.f;
+			if (v.x >= widthF) v.x = widthF - 1.f;
+			if (v.y >= heightF) v.y = heightF - 1.f;
+			return v;
+		}
+
 		uint32_t color(int red, int green, int blue)
 		{
-			red = clamp(red, 0, 255); green = clamp(green, 0, 255); green = clamp(green, 0, 255);
+			red = clamp(red, 0, 255); green = clamp(green, 0, 255); blue = clamp(blue, 0, 255);
 			return (red << 16) | (green << 8) | blue;
 		}
 

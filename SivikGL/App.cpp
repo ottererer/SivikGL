@@ -31,11 +31,21 @@ void App::setup()
 	instances.push_back(Instance{ 1, sgl::translate({ 2.f, 0.f, 4.f }) });
 }
 
-void App::update(float deltaTime)
+void App::update(HWND window, float deltaTime)
 {
+	fpsAccumulator += deltaTime;
+	++fpsFrames;
+	if (fpsAccumulator >= 1.0) {
+		double fps = static_cast<double>(fpsFrames) / fpsAccumulator;
+		std::string title = "SivikGL - FPS: " + std::to_string(static_cast<int>(fps));
+		SetWindowTextA(window, title.c_str());
+		fpsAccumulator = 0.0;
+		fpsFrames = 0;
+	}
+
 	for (Instance& instance : instances)
 	{
-		instance.model = instance.model * sgl::rotate(0.5f * deltaTime, sgl::Vec3{ 0.f, 1.f, 0.f });
+		instance.model = instance.model * sgl::rotate(0.5f * deltaTime, sgl::Vec3{ 0.5f, 1.f, 0.f });
 	}
 }
 

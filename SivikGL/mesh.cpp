@@ -1,5 +1,4 @@
 #include "Mesh.h"
-#include <iostream>
 
 
 void Instance::render(float focalLength, const Mesh& mesh, int width, int height, sgl::FrameBuffer& frameBuffer) {
@@ -22,9 +21,6 @@ void Instance::render(float focalLength, const Mesh& mesh, int width, int height
 		sgl::Vec2 b = pixels[mesh.indices[i + 1]];
 		sgl::Vec2 c = pixels[mesh.indices[i + 2]];
 
-		frameBuffer.drawLine(a, b);
-		frameBuffer.drawLine(b, c);
-		frameBuffer.drawLine(c, a);
-		std::cout << "Triangle: " << a.x << ", " << a.y << " - " << b.x << ", " << b.y << " - " << c.x << ", " << c.y << std::endl;
+		sgl::fillTriangle(frameBuffer, a, b, c);
 	}
 }

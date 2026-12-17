@@ -39,6 +39,9 @@
     <ClInclude Include="App.h">
       <Filter>Source Files</Filter>
     </ClInclude>
+    <ClInclude Include="rasterizer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">

@@ -74,7 +74,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
         float deltaTime = std::chrono::duration<float>(now - last).count();
         last = now;
 
-        app.update(deltaTime);
+        app.update(hWnd, deltaTime);
         app.render();
         app.present(hWnd);
     }

@@ -2,6 +2,7 @@
 #include <vector>
 #include "sgl.h"
 #include "FrameBuffer.h"
+#include "rasterizer.h"
 
 struct Mesh {
 	std::vector<sgl::Vec3> vertices;

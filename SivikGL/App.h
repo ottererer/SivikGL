@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include <vector>
 #include <cmath>
+#include <string>
 
 struct App {
 	sgl::FrameBuffer frameBuffer;
@@ -12,13 +13,16 @@ struct App {
 
 	float focalLength = 1.f;
 
+	double fpsAccumulator = 0.0;
+	int fpsFrames = 0;
+
 	void setup();
 
-	void update(float deltaTime);
+	void update(HWND window, float deltaTime);
 
 	void render();
 
 	void blit(HDC hdc);
 
-	void present(HWND hWnd);
+	void present(HWND window);
 };
