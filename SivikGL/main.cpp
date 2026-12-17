@@ -1,9 +1,11 @@
 // SivikGL.cpp : Defines the entry point for the application.
 //
 
-#include "framework.h"
+#include "App.h"
 #include "SivikGL.h"
 #include "FrameBuffer.h"
+
+#include <chrono>
 
 #define MAX_LOADSTRING 100
 
@@ -11,6 +13,9 @@
 HINSTANCE hInst;                                // current instance
 WCHAR szTitle[MAX_LOADSTRING];                  // The title bar text
 WCHAR szWindowClass[MAX_LOADSTRING];            // the main window class name
+
+static App app;
+static HWND hWnd;
 
 // Forward declarations of functions included in this code module:
 ATOM                MyRegisterClass(HINSTANCE hInstance);
@@ -38,19 +43,40 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     {
         return FALSE;
     }
+	app.setup();
 
     HACCEL hAccelTable = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDC_SIVIKGL));
+	bool running = true;
+	auto last = std::chrono::steady_clock::now();
 
     MSG msg;
+    while (running) {
+        msg = MSG {};
 
-    // Main message loop:
-    while (GetMessage(&msg, nullptr, 0, 0))
-    {
-        if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg))
+        // Main message loop:
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
         {
-            TranslateMessage(&msg);
-            DispatchMessage(&msg);
+			if (msg.message == WM_QUIT) {
+				running = false;
+				break;
+			}
+            if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg))
+            {
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+            }
         }
+		if (!running) {
+			break;
+		}
+
+        auto now = std::chrono::steady_clock::now();
+        float deltaTime = std::chrono::duration<float>(now - last).count();
+        last = now;
+
+        app.update(deltaTime);
+        app.render();
+        app.present(hWnd);
     }
 
     return (int) msg.wParam;
@@ -99,7 +125,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 {
    hInst = hInstance; // Store instance handle in our global variable
 
-   HWND hWnd = CreateWindowW(szWindowClass, szTitle, WS_OVERLAPPEDWINDOW,
+   hWnd = CreateWindowW(szWindowClass, szTitle, WS_OVERLAPPEDWINDOW,
       CW_USEDEFAULT, 0, CW_USEDEFAULT, 0, nullptr, nullptr, hInstance, nullptr);
 
    if (!hWnd)
@@ -125,8 +151,6 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 //
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    static FrameBuffer frameBuffer;
-
     switch (message)
     {
     case WM_COMMAND:
@@ -152,7 +176,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         int height = HIWORD(lParam);
 
         if (width > 0 && height > 0) {
-            frameBuffer.resize(width, height);
+            app.frameBuffer.resize(width, height);
+            app.render();
+            app.present(hWnd);
         }
             
         InvalidateRect(hWnd, nullptr, TRUE);
@@ -163,31 +189,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         {
             PAINTSTRUCT ps;
             HDC hdc = BeginPaint(hWnd, &ps);
-            
-            BITMAPINFO bmi{};
 
-            bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-            bmi.bmiHeader.biWidth = frameBuffer.getWidth();
-            bmi.bmiHeader.biHeight = -frameBuffer.getHeight();
-            bmi.bmiHeader.biPlanes = 1;
-            bmi.bmiHeader.biBitCount = 32;
-            bmi.bmiHeader.biCompression = BI_RGB;
-
-            frameBuffer.gradient();
-            frameBuffer.drawRect(100, 100, 300, 200);
-            frameBuffer.drawLine(100, 100, 400, 300, 0xffffffff);
-            frameBuffer.drawLine(400, 100, 100, 300, 0xffffffff);
-            frameBuffer.drawLine(100, 200, 400, 200, 0xffffffff);
-            frameBuffer.drawLine(250, 100, 250, 300, 0xffffffff);
-
-            StretchDIBits(hdc,
-                0, 0, frameBuffer.getWidth(), frameBuffer.getHeight(),
-                0, 0, frameBuffer.getWidth(), frameBuffer.getHeight(),
-                frameBuffer.getPixels().data(), &bmi, DIB_RGB_COLORS, SRCCOPY);
+            app.blit(hdc);
 
             EndPaint(hWnd, &ps);
         }
         break;
+	case WM_ERASEBKGND:
+		return 1;
     case WM_DESTROY:
         PostQuitMessage(0);
         break;

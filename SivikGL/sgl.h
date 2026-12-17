@@ -64,6 +64,12 @@ namespace sgl
 	}
 	static_assert(sgl::dot(Vec2{ 1.f, 2.f }, Vec2{ 3.f, 2.f }) == 7.f);
 
+	constexpr float cross(Vec2 first, Vec2 second)
+	{
+		return first.x * second.y - first.y * second.x;
+	}
+	static_assert(sgl::cross(Vec2{ 1.f, 2.f }, Vec2{ 3.f, 2.f }) == -4.f);
+
 
 	// ========================================================
 	// Vec3
@@ -317,6 +323,16 @@ namespace sgl
 		Vec4 col2;
 		Vec4 col3;
 		Vec4 col4;
+
+		static Mat4 Model()
+		{
+			return Mat4{
+				Vec4{ 1.f, 0.f, 0.f, 0.f },
+				Vec4{ 0.f, 1.f, 0.f, 0.f },
+				Vec4{ 0.f, 0.f, 1.f, 0.f },
+				Vec4{ 0.f, 0.f, 0.f, 1.f }
+			};
+		}
 	};
 
 	constexpr bool operator==(Mat4 first, Mat4 second)
@@ -534,4 +550,75 @@ namespace sgl
 			Vec4{ -18.f, -20.f, -22.f, -24.f },
 			Vec4{ -26.f, -28.f, -30.f, -32.f }
 		});
+
+	constexpr Mat4 translate(Vec3 translation)
+	{
+		return Mat4{
+			Vec4{ 1.f, 0.f, 0.f, 0.f },
+			Vec4{ 0.f, 1.f, 0.f, 0.f },
+			Vec4{ 0.f, 0.f, 1.f, 0.f },
+			Vec4{ translation.x, translation.y, translation.z, 1.f }
+		};
+	}
+
+	constexpr Mat4 scale(Vec3 scale)
+	{
+		return Mat4{
+			Vec4{ scale.x, 0.f, 0.f, 0.f },
+			Vec4{ 0.f, scale.y, 0.f, 0.f },
+			Vec4{ 0.f, 0.f, scale.z, 0.f },
+			Vec4{ 0.f, 0.f, 0.f, 1.f }
+		};
+	}
+
+	inline Mat4 rotate(float angle, Vec3 axis)
+	{
+		if (axis.length() == 0.f)
+		{
+			return Mat4{
+				Vec4{ 1.f, 0.f, 0.f, 0.f },
+				Vec4{ 0.f, 1.f, 0.f, 0.f },
+				Vec4{ 0.f, 0.f, 1.f, 0.f },
+				Vec4{ 0.f, 0.f, 0.f, 1.f }
+			};
+		}
+		Vec3 normAxis = axis.normalize();
+		float cosAngle = std::cos(angle);
+		float sinAngle = std::sin(angle);
+		Mat4 rotationMatrix{
+			Vec4{
+				normAxis.x * normAxis.x * (1 - cosAngle) + cosAngle,
+				normAxis.y * normAxis.x * (1 - cosAngle) + normAxis.z * sinAngle,
+				normAxis.z * normAxis.x * (1 - cosAngle) - normAxis.y * sinAngle,
+				0.f
+			},
+			Vec4{
+				normAxis.x * normAxis.y * (1 - cosAngle) - normAxis.z * sinAngle,
+				normAxis.y * normAxis.y * (1 - cosAngle) + cosAngle,
+				normAxis.y * normAxis.z * (1 - cosAngle) + normAxis.x * sinAngle,
+				0.f
+			},
+			Vec4{
+				normAxis.x * normAxis.z * (1 - cosAngle) + normAxis.y * sinAngle,
+				normAxis.y * normAxis.z * (1 - cosAngle) - normAxis.x * sinAngle,
+				normAxis.z * normAxis.z * (1 - cosAngle) + cosAngle,
+				0.f
+			},
+			Vec4{
+				0.f, 0.f, 0.f, 1.f
+			}
+		};
+		return rotationMatrix;
+	}
+
+	inline Mat4 pinhole(float focalLength, int width, int height)
+	{
+		float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+		return Mat4{
+			Vec4{ focalLength / aspectRatio, 0.f, 0.f, 0.f },
+			Vec4{ 0.f, focalLength, 0.f, 0.f },
+			Vec4{ 0.f, 0.f, 1.f, 1.f },
+			Vec4{ 0.f, 0.f, 0.f, 0.f }
+		};
+	}
 };
