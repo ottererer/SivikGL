@@ -324,6 +324,16 @@ namespace sgl
 		Vec4 col3;
 		Vec4 col4;
 
+		Mat4 transpose()
+		{
+			return Mat4{
+				Vec4{ col1.x, col2.x, col3.x, col4.x },
+				Vec4{ col1.y, col2.y, col3.y, col4.y },
+				Vec4{ col1.z, col2.z, col3.z, col4.z },
+				Vec4{ col1.w, col2.w, col3.w, col4.w }
+			};
+		}
+
 		static Mat4 Model()
 		{
 			return Mat4{

@@ -6,6 +6,7 @@
 #include "FrameBuffer.h"
 
 #include <chrono>
+#include <windowsx.h>
 
 #define MAX_LOADSTRING 100
 
@@ -153,23 +154,56 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
     {
-    case WM_COMMAND:
-        {
-            int wmId = LOWORD(wParam);
-            // Parse the menu selections:
-            switch (wmId)
-            {
-            case IDM_ABOUT:
-                DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
-                break;
-            case IDM_EXIT:
-                DestroyWindow(hWnd);
-                break;
-            default:
-                return DefWindowProc(hWnd, message, wParam, lParam);
-            }
+    case WM_KEYDOWN:
+    {
+		app.keys[wParam & 0xFF] = true;
+    }
+    break;
+    case WM_KEYUP:
+    {
+		app.keys[wParam & 0xFF] = false;
+    }
+    break;
+	case WM_LBUTTONDOWN:
+    {
+        app.dragging = true;
+		app.lastMouse = { static_cast<float>(GET_X_LPARAM(lParam)), static_cast<float>(GET_Y_LPARAM(lParam)) };
+		SetCapture(hWnd);
+    }
+    break;
+    case WM_MOUSEMOVE:
+    {
+        if (app.dragging) {
+			float mx = static_cast<float>(GET_X_LPARAM(lParam)), my = static_cast<float>(GET_Y_LPARAM(lParam));
+			app.camera.yaw += (mx - app.lastMouse.x) * app.mouseSensitivity;
+			app.camera.pitch += (my - app.lastMouse.y) * app.mouseSensitivity;
+			app.lastMouse = { mx, my };
         }
-        break;
+    }
+    break;
+    case WM_LBUTTONUP:
+    {
+        app.dragging = false;
+        ReleaseCapture();
+    }
+    break;
+    case WM_COMMAND:
+    {
+        int wmId = LOWORD(wParam);
+        // Parse the menu selections:
+        switch (wmId)
+        {
+        case IDM_ABOUT:
+            DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
+            break;
+        case IDM_EXIT:
+            DestroyWindow(hWnd);
+            break;
+        default:
+            return DefWindowProc(hWnd, message, wParam, lParam);
+        }
+    }
+    break;
     case WM_SIZE:
     {
         int width = LOWORD(lParam);
@@ -182,21 +216,20 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
             
         InvalidateRect(hWnd, nullptr, TRUE);
-
-        return 0;
     }
+    break;
     case WM_PAINT:
-        {
-            PAINTSTRUCT ps;
-            HDC hdc = BeginPaint(hWnd, &ps);
+    {
+        PAINTSTRUCT ps;
+        HDC hdc = BeginPaint(hWnd, &ps);
 
-            app.blit(hdc);
+        app.blit(hdc);
 
-            EndPaint(hWnd, &ps);
-        }
-        break;
+        EndPaint(hWnd, &ps);
+    }
+    break;
 	case WM_ERASEBKGND:
-		return 1;
+        return 1;
     case WM_DESTROY:
         PostQuitMessage(0);
         break;

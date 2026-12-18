@@ -2,6 +2,20 @@
 
 void App::setup()
 {
+	camera = Camera{};
+	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight());
+
+	Mesh plane;
+	plane.vertices = {
+		{ -10.f, 0.f, -10.f },{ 10.f, 0.f, -10.f },{ 10.f, 0.f, 10.f },{ -10.f, 0.f, 10.f },
+	};
+	plane.indices = {
+		0,1,2,  0,2,3
+	};
+	meshes.push_back(plane);
+
+	instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.f, 4.f }) });
+
 	Mesh cube;
 	cube.vertices = {
 		{ -1.f, -1.f, -1.f },{ 1.f, -1.f, -1.f },{ 1.f, -1.f,  1.f },{ -1.f, -1.f,  1.f },
@@ -17,7 +31,7 @@ void App::setup()
 	};
 	meshes.push_back(cube);
 
-	instances.push_back(Instance{ 0, sgl::translate({ -2.f, 0.f, 4.f }) });
+	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }) });
 
 	Mesh tetrahedron;
 	tetrahedron.vertices = {
@@ -28,7 +42,11 @@ void App::setup()
 	};
 	meshes.push_back(tetrahedron);
 
-	instances.push_back(Instance{ 1, sgl::translate({ 2.f, 0.f, 4.f }) });
+	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }) });
+
+	instances[0].color = 0xff888888;
+	instances[1].color = 0xffff0000;
+	instances[2].color = 0xff00ff00;
 }
 
 void App::update(HWND window, float deltaTime)
@@ -43,10 +61,29 @@ void App::update(HWND window, float deltaTime)
 		fpsFrames = 0;
 	}
 
-	for (Instance& instance : instances)
-	{
-		instance.model = instance.model * sgl::rotate(0.5f * deltaTime, sgl::Vec3{ 0.5f, 1.f, 0.f });
-	}
+	camera.pitch = std::clamp(camera.pitch, -1.5f, 1.5f);
+
+	sgl::Mat4 rotation = sgl::rotate(camera.yaw, sgl::Vec3{ 0.f, 1.f, 0.f }) * sgl::rotate(camera.pitch, sgl::Vec3{ 1.f, 0.f, 0.f });
+	sgl::Mat4 viewMatrix = rotation.transpose();
+	viewMatrix.col4 = viewMatrix * sgl::Vec4{ -camera.position.x, -camera.position.y, -camera.position.z, 1.f };
+
+	sgl::Vec3 forward = { rotation.col3.x, rotation.col3.y, rotation.col3.z };
+	sgl::Vec3 right = { rotation.col1.x, rotation.col1.y, rotation.col1.z };
+	sgl::Vec3 up = { rotation.col2.x, rotation.col2.y, rotation.col2.z };
+
+	if (keys['W']) camera.position = camera.position + forward * speed * deltaTime;
+	if (keys['S']) camera.position = camera.position - forward * speed * deltaTime;
+	if (keys['A']) camera.position = camera.position - right * speed * deltaTime;
+	if (keys['D']) camera.position = camera.position + right * speed * deltaTime;
+	if (keys['Q']) camera.position = camera.position - up * speed * deltaTime;
+	if (keys['E']) camera.position = camera.position + up * speed * deltaTime;
+
+	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight()) * viewMatrix;
+
+	//for (Instance& instance : instances)
+	//{
+	//	instance.model = instance.model * sgl::rotate(0.5f * deltaTime, sgl::Vec3{ 0.5f, 1.f, 0.f });
+	//}
 }
 
 void App::render()
@@ -54,7 +91,7 @@ void App::render()
 	frameBuffer.clear();
 	for (Instance& instance : instances)
 	{
-		instance.render(focalLength, meshes[instance.meshIndex], frameBuffer.getWidth(), frameBuffer.getHeight(), frameBuffer);
+		instance.render(viewProjection, meshes[instance.meshIndex], frameBuffer.getWidth(), frameBuffer.getHeight(), frameBuffer);
 	}
 }
 

@@ -25,10 +25,8 @@ namespace sgl
 			float widthF = static_cast<float>(width);
 			float heightF = static_cast<float>(height);
 
-			if (v.x < 0.f) v.x = 0.f;
-			if (v.y < 0.f) v.y = 0.f;
-			if (v.x >= widthF) v.x = widthF - 1.f;
-			if (v.y >= heightF) v.y = heightF - 1.f;
+			v.x = clamp(v.x, 0.f, widthF - 1.f);
+			v.y = clamp(v.y, 0.f, heightF - 1.f);
 			return v;
 		}
 
@@ -69,6 +67,17 @@ namespace sgl
 		std::vector<uint32_t> pixels;
 
 		int clamp(int value, int min, int max)
+		{
+			if (value > max) {
+				return max;
+			}
+			else if (value < min) {
+				return min;
+			}
+			return value;
+		}
+
+		float clamp(float value, float min, float max)
 		{
 			if (value > max) {
 				return max;

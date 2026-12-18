@@ -6,10 +6,25 @@
 #include <cmath>
 #include <string>
 
+struct Camera {
+	sgl::Vec3 position = { 0.f, 0.f, 0.f };
+	float yaw = 0.f;
+	float pitch = 0.f;
+};
+
 struct App {
 	sgl::FrameBuffer frameBuffer;
 	std::vector<Mesh> meshes;
 	std::vector<Instance> instances;
+
+	Camera camera;
+	sgl::Mat4 viewProjection;
+
+	bool keys[256] = {};
+	sgl::Vec2 lastMouse = {};
+	bool dragging = false;
+	float speed = 3.f;
+	float mouseSensitivity = 0.005f;
 
 	float focalLength = 1.f;
 

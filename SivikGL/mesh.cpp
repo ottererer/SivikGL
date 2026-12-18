@@ -1,8 +1,8 @@
 #include "Mesh.h"
 
 
-void Instance::render(float focalLength, const Mesh& mesh, int width, int height, sgl::FrameBuffer& frameBuffer) {
-	sgl::Mat4 mvp = sgl::pinhole(focalLength, width, height) * model;
+void Instance::render(const sgl::Mat4& viewProjection, const Mesh& mesh, int width, int height, sgl::FrameBuffer& frameBuffer) {
+	sgl::Mat4 mvp = viewProjection * model;
 
 	std::vector<sgl::Vec2> pixels(mesh.vertices.size());
 	for (int i = 0; i < mesh.vertices.size(); ++i) {
@@ -21,6 +21,9 @@ void Instance::render(float focalLength, const Mesh& mesh, int width, int height
 		sgl::Vec2 b = pixels[mesh.indices[i + 1]];
 		sgl::Vec2 c = pixels[mesh.indices[i + 2]];
 
-		sgl::fillTriangle(frameBuffer, a, b, c);
+		sgl::fillTriangle(frameBuffer, a, b, c, color);
+		//frameBuffer.drawLine(static_cast<int>(a.x), static_cast<int>(a.y), static_cast<int>(b.x), static_cast<int>(b.y), 0xff000000);
+		//frameBuffer.drawLine(static_cast<int>(b.x), static_cast<int>(b.y), static_cast<int>(c.x), static_cast<int>(c.y), 0xff000000);
+		//frameBuffer.drawLine(static_cast<int>(c.x), static_cast<int>(c.y), static_cast<int>(a.x), static_cast<int>(a.y), 0xff000000);
 	}
 }

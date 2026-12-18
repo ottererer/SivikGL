@@ -12,6 +12,7 @@ struct Mesh {
 struct Instance {
 	int meshIndex;
 	sgl::Mat4 model;
+	uint32_t color = 0xff000000;
 
-	void render(float focalLength, const Mesh& mesh, int width, int height, sgl::FrameBuffer& frameBuffer);
+	void render(const sgl::Mat4& viewProjection, const Mesh& mesh, int width, int height, sgl::FrameBuffer& frameBuffer);
 };

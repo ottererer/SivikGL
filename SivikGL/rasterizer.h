@@ -33,7 +33,7 @@ namespace sgl
 		return largest;
 	}
 
-	inline void fillTriangle(FrameBuffer& frameBuffer, const Vec2& a, const Vec2& b, const Vec2& c)
+	inline void fillTriangle(FrameBuffer& frameBuffer, const Vec2& a, const Vec2& b, const Vec2& c, uint32_t color)
 	{
 		sgl::Vec2 topLeft = frameBuffer.clampCoordinate(sgl::Vec2{ smallest(a.x, b.x, c.x), smallest(a.y, b.y, c.y) });
 		sgl::Vec2 bottomRight = frameBuffer.clampCoordinate(sgl::Vec2{ largest(a.x, b.x, c.x), largest(a.y, b.y, c.y) });
@@ -61,7 +61,7 @@ namespace sgl
 			{
 				if (alpha >= 0.f && beta >= 0.f && gamma >= 0.f)
 				{
-					frameBuffer.putPixel(x, y, frameBuffer.color(127, 127, 127));
+					frameBuffer.putPixel(x, y, color);
 				}
 				alpha += dxAlpha;
 				beta += dxbeta;
