@@ -13,10 +13,16 @@ namespace sgl
 		int getHeight() { return height; }
 
 		std::vector<uint32_t> getPixels() { return pixels; }
+		std::vector<float> getDepth() { return depth; }
 
 		void resize(int w, int h);
 
-		void clear() { for (auto& pixel : pixels) { pixel = 0xFFFFFFFF; } }
+		void clear() {
+			for (int i = 0; i < pixels.size(); ++i) {
+				pixels[i] = 0xFFFFFFFF;
+				depth[i] = 0.f;
+			}
+		}
 
 		void gradient();
 
@@ -47,12 +53,21 @@ namespace sgl
 			if (x < 0 || y < 0 || x >= width || y >= height) return;
 			pixels[indexOf(x, y)] = color;
 		}
+		void putPixel(sgl::Vec2 pos, uint32_t color) { putPixel(static_cast<int>(pos.x), static_cast<int>(pos.y), color); }
 
-		void putPixel(sgl::Vec2 pos, uint32_t color)
+		void putDepth(int x, int y, float value)
 		{
-			if (pos.x < 0 || pos.y < 0 || pos.x >= width || pos.y >= height) return;
-			pixels[indexOf(pos.x, pos.y)] = color;
+			if (x < 0 || y < 0 || x >= width || y >= height) return;
+			depth[indexOf(x, y)] = value;
 		}
+		void putDepth(sgl::Vec2 pos, float value) { putDepth(static_cast<int>(pos.x), static_cast<int>(pos.y), value); }
+
+		float depthAt(int x, int y)
+		{
+			if (x < 0 || y < 0 || x >= width || y >= height) return 0.f;
+			return depth[indexOf(x, y)];
+		}
+		float depthAt(sgl::Vec2 pos) { return depthAt(static_cast<int>(pos.x), static_cast<int>(pos.y)); }
 
 		void drawRect(int x, int y, int width, int height, uint32_t color);
 		void drawRect(int x, int y, int width, int height) { drawRect(x, y, width, height, 0xff000000); }
@@ -65,6 +80,7 @@ namespace sgl
 	private:
 		int width = 0, height = 0;
 		std::vector<uint32_t> pixels;
+		std::vector<float> depth;
 
 		int clamp(int value, int min, int max)
 		{

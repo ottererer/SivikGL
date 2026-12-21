@@ -8,6 +8,7 @@ namespace sgl
 		height = h;
 
 		pixels.assign(std::size_t(w) * h, 0xFF000000);
+		depth.assign(std::size_t(w) * h, 0.f);
 	}
 
 	void FrameBuffer::gradient()

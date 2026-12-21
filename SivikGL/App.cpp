@@ -14,7 +14,7 @@ void App::setup()
 	};
 	meshes.push_back(plane);
 
-	instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.f, 4.f }) });
+	instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.01f, 4.f }) });
 
 	Mesh cube;
 	cube.vertices = {

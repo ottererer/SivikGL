@@ -631,4 +631,38 @@ namespace sgl
 			Vec4{ 0.f, 0.f, 0.f, 0.f }
 		};
 	}
+
+	inline Mat4 openGlProjection(float focalLength, int width, int height)
+	{
+		float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+		float nearPlane = 0.1f;
+		float farPlane = 100.f;
+
+		return Mat4{
+			Vec4{ focalLength / aspectRatio, 0.f, 0.f, 0.f },
+			Vec4{ 0.f, focalLength, 0.f, 0.f },
+			Vec4{ 0.f, 0.f, (nearPlane + farPlane) / (nearPlane - farPlane), 1.f },
+			Vec4{ 0.f, 0.f, (2.f * nearPlane * farPlane) / (nearPlane - farPlane), 0.f }
+		};
+	}
+
+
+	// ========================================================
+	// Plane
+	// ========================================================
+	struct Plane
+	{
+		Vec4 normal;
+		float distance;
+	};
+
+
+	// ========================================================
+	// ScreenVertex
+	// ========================================================
+	struct ScreenVertex
+	{
+		Vec2 position;
+		float depth;
+	};
 };
