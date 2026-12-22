@@ -31,15 +31,9 @@ namespace sgl
 			float widthF = static_cast<float>(width);
 			float heightF = static_cast<float>(height);
 
-			v.x = clamp(v.x, 0.f, widthF - 1.f);
-			v.y = clamp(v.y, 0.f, heightF - 1.f);
+			v.x = sgl::clamp(v.x, 0.f, widthF - 1.f);
+			v.y = sgl::clamp(v.y, 0.f, heightF - 1.f);
 			return v;
-		}
-
-		uint32_t color(int red, int green, int blue)
-		{
-			red = clamp(red, 0, 255); green = clamp(green, 0, 255); blue = clamp(blue, 0, 255);
-			return (red << 16) | (green << 8) | blue;
 		}
 
 		void putPixel(int i, uint32_t color)
@@ -81,28 +75,6 @@ namespace sgl
 		int width = 0, height = 0;
 		std::vector<uint32_t> pixels;
 		std::vector<float> depth;
-
-		int clamp(int value, int min, int max)
-		{
-			if (value > max) {
-				return max;
-			}
-			else if (value < min) {
-				return min;
-			}
-			return value;
-		}
-
-		float clamp(float value, float min, float max)
-		{
-			if (value > max) {
-				return max;
-			}
-			else if (value < min) {
-				return min;
-			}
-			return value;
-		}
 
 		int xOf(int i) { return i % width; }
 		int yOf(int i) { return i / width; }

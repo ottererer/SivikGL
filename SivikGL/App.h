@@ -6,16 +6,20 @@
 #include <cmath>
 #include <string>
 
-struct Camera {
-	sgl::Vec3 position = { 0.f, 0.f, 0.f };
+struct Camera
+{
+	sgl::Vec3 position = { -2.f, 0.f, 0.f };
 	float yaw = 0.f;
 	float pitch = 0.f;
 };
 
-struct App {
+struct App
+{
 	sgl::FrameBuffer frameBuffer;
 	std::vector<Mesh> meshes;
 	std::vector<Instance> instances;
+
+	Light light;
 
 	Camera camera;
 	sgl::Mat4 viewProjection;

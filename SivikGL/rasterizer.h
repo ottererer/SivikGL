@@ -82,6 +82,10 @@ namespace sgl
 			gammaRow += dyGamma;
 		}
 	}
+	inline void fillTriangle(FrameBuffer& frameBuffer, const ScreenVertex& va, const ScreenVertex& vb, const ScreenVertex& vc, sgl::Color color)
+	{
+		fillTriangle(frameBuffer, va, vb, vc, color.get());
+	}
 
 	constexpr bool isInside(const Vec4& vertex, const Plane& clippingPlane)
 	{

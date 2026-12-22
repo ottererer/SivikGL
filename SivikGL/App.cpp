@@ -5,16 +5,18 @@ void App::setup()
 	camera = Camera{};
 	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight());
 
+	light = Light{ sgl::Vec3{ 4.f, 2.f, 1.f }, sgl::Color{ 1.f, 1.f, 1.f } };
+
 	Mesh plane;
 	plane.vertices = {
 		{ -10.f, 0.f, -10.f },{ 10.f, 0.f, -10.f },{ 10.f, 0.f, 10.f },{ -10.f, 0.f, 10.f },
 	};
 	plane.indices = {
-		0,1,2,  0,2,3
+		0,2,1,  0,3,2
 	};
 	meshes.push_back(plane);
 
-	instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.01f, 4.f }) });
+		instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.01f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
 
 	Mesh cube;
 	cube.vertices = {
@@ -22,16 +24,16 @@ void App::setup()
 		{ -1.f,  1.f, -1.f },{ 1.f,  1.f, -1.f },{ 1.f,  1.f,  1.f },{ -1.f,  1.f,  1.f },
 	};
 	cube.indices = {
-		0,1,2,  0,2,3,   // bottom   (y = -1)
-		4,5,6,  4,6,7,   // top      (y = +1)
+		0,1,2,  0,2,3,   // bottom   (y = -1)	
+		4,6,5,  4,7,6,   // top      (y = +1)
 		3,2,6,  3,6,7,   // front    (z = +1)
-		0,1,5,  0,5,4,   // back     (z = -1)
+		0,5,1,  0,4,5,   // back     (z = -1)
 		0,3,7,  0,7,4,   // left     (x = -1)
-		1,2,6,  1,6,5,   // right    (x = +1)
+		1,6,2,  1,5,6,   // right    (x = +1)
 	};
 	meshes.push_back(cube);
 
-	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }) });
+	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
 
 	Mesh tetrahedron;
 	tetrahedron.vertices = {
@@ -42,11 +44,7 @@ void App::setup()
 	};
 	meshes.push_back(tetrahedron);
 
-	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }) });
-
-	instances[0].color = 0xff888888;
-	instances[1].color = 0xffff0000;
-	instances[2].color = 0xff00ff00;
+	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
 }
 
 void App::update(HWND window, float deltaTime)
@@ -91,7 +89,7 @@ void App::render()
 	frameBuffer.clear();
 	for (Instance& instance : instances)
 	{
-		instance.render(viewProjection, meshes[instance.meshIndex], frameBuffer.getWidth(), frameBuffer.getHeight(), frameBuffer);
+		instance.render(viewProjection, meshes[instance.meshIndex], frameBuffer.getWidth(), frameBuffer.getHeight(), frameBuffer, light);
 	}
 }
 

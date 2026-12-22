@@ -20,7 +20,7 @@ namespace sgl
 			int red = static_cast<int>(255.f * (static_cast<float>(x + y) / static_cast<float>(width + height)));
 			int blue = static_cast<int>(255.f * (static_cast<float>((width + height) - (x + y)) / static_cast<float>(width + height)));
 
-			putPixel(i, color(red, 0, blue));
+			putPixel(i, sgl::color(red, 0, blue));
 		}
 	}
 
