@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdexcept>
+#include <stdio.h>
 
 #include <fstream>
 #include <iostream>
@@ -19,5 +20,5 @@ public:
 	Mesh loadObj(const std::filesystem::path& path);
 
 private:
-	Mesh parseObj(std::istream& file);
+	Mesh parseObj(std::istream& file, const std::string& fileName);
 };

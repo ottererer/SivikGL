@@ -362,3 +362,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /CppProperties.json
+
+# Allow .obj files inside the assets folder
+!**/assets/**/*.obj

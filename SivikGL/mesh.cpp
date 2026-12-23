@@ -26,7 +26,7 @@ void Instance::render(const sgl::Mat4& viewProjection, const Mesh& mesh, int wid
 		sgl::Vec3 normal = sgl::cross(b - a, c - a).normalize();
 		sgl::Vec3 incident = (light.position - ((a + b + c) / 3.f)).normalize();
 		sgl::Color phongColor = color * sgl::Color{ 0.2f, 0.2f, 0.2f } + (color * light.color * sgl::dot(incident, normal)).clamped();
-		phongColor = sgl::Color{ 1.f, 1.f, 1.f } * sgl::dot(incident, normal);
+		//phongColor = sgl::Color{ 1.f, 1.f, 1.f } * sgl::dot(incident, normal);
 
 		polygon = sgl::sutherlandHodgmanClip(polygon, sgl::Plane{ sgl::Vec4{ 0.f, 0.f, 0.f, 1.f }, -0.1f });
 		if (polygon.empty()) continue;

@@ -5,46 +5,31 @@ void App::setup()
 	camera = Camera{};
 	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight());
 
-	light = Light{ sgl::Vec3{ 0.f, 0.f, 0.f }, sgl::Color{ 1.f, 1.f, 1.f } };
+	light = Light{ camera.position, sgl::Color{ 1.f, 1.f, 1.f } };
 
-	Mesh plane;
-	plane.vertices = {
-		{ -10.f, 0.f, -10.f },{ 10.f, 0.f, -10.f },{ 10.f, 0.f, 10.f },{ -10.f, 0.f, 10.f },
-	};
-	plane.indices = {
-		0,2,1,  0,3,2
-	};
+	Mesh plane = objParser.loadObj("assets/plane.obj");
 	meshes.push_back(plane);
 
-		instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.01f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
+	instances.push_back(Instance{ 0, sgl::translate({ 0.f, -1.01f, 4.f }), sgl::Color{ 0.5f, 1.f, 0.5f } });
 
-	Mesh cube;
-	cube.vertices = {
-		{ -1.f, -1.f, -1.f },{ 1.f, -1.f, -1.f },{ 1.f, -1.f,  1.f },{ -1.f, -1.f,  1.f },
-		{ -1.f,  1.f, -1.f },{ 1.f,  1.f, -1.f },{ 1.f,  1.f,  1.f },{ -1.f,  1.f,  1.f },
-	};
-	cube.indices = {
-		0,1,2,  0,2,3,   // bottom   (y = -1)	
-		4,6,5,  4,7,6,   // top      (y = +1)
-		3,2,6,  3,6,7,   // front    (z = +1)
-		0,5,1,  0,4,5,   // back     (z = -1)
-		0,3,7,  0,7,4,   // left     (x = -1)
-		1,6,2,  1,5,6,   // right    (x = +1)
-	};
+	Mesh cube = objParser.loadObj("assets/cube.obj");
 	meshes.push_back(cube);
 
-	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }), sgl::Color{ 1.f, 1.f, 0.5f } });
+	instances.push_back(Instance{ 1, sgl::translate({ -4.f, 0.f, 4.f }), sgl::Color{ 1.f, 1.f, 0.5f } });
 
-	Mesh tetrahedron;
-	tetrahedron.vertices = {
-		{ 0.f, 1.f, 0.f },{ -1.f, -1.f, 1.f },{ 1.f, -1.f, 1.f },{ 0.f, -1.f, -1.f },
-	};
-	tetrahedron.indices = {
-		0,1,2,  0,2,3,  0,3,1,  1,3,2
-	};
-	meshes.push_back(tetrahedron);
+	Mesh sphere = objParser.loadObj("assets/sphere.obj");
+	meshes.push_back(sphere);
 
-	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }), sgl::Color{ 1.f, 0.5f, 1.f } });
+	instances.push_back(Instance{ 2, sgl::translate({ 4.f, 0.f, 4.f }), sgl::Color{ 1.f, 0.5f, 1.f } });
+
+	Mesh teapot = objParser.loadObj("assets/utah_teapot.obj");
+	meshes.push_back(teapot);
+
+	instances.push_back(Instance{
+		3,
+		sgl::translate({ 0.f, -1.01f, 8.f }) * sgl::rotate(0.5f, { 0.f, 1.f, 0.f }),
+		sgl::Color{ 0.8f, 0.8f, 0.8f }
+		});
 }
 
 void App::update(HWND window, float deltaTime)
