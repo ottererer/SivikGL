@@ -1,12 +1,14 @@
 // SivikGL.cpp : Defines the entry point for the application.
 //
-
 #include "App.h"
 #include "SivikGL.h"
 #include "FrameBuffer.h"
+#include "OBJParser.h"
 
 #include <chrono>
 #include <windowsx.h>
+#include <CommDlg.h>
+#include <filesystem>
 
 #define MAX_LOADSTRING 100
 
@@ -16,6 +18,7 @@ WCHAR szTitle[MAX_LOADSTRING];                  // The title bar text
 WCHAR szWindowClass[MAX_LOADSTRING];            // the main window class name
 
 static App app;
+static OBJParser objParser;
 static HWND hWnd;
 
 // Forward declarations of functions included in this code module:
@@ -33,9 +36,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(lpCmdLine);
 
     // Uncomment for console
-    //AllocConsole();
-    //FILE* fp;
-    //freopen_s(&fp, "CONOUT$", "w", stdout);
+    AllocConsole();
+    FILE* fp;
+    freopen_s(&fp, "CONOUT$", "w", stdout);
 
     // Initialize global strings
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
@@ -108,7 +111,7 @@ ATOM MyRegisterClass(HINSTANCE hInstance)
     wcex.hCursor        = LoadCursor(nullptr, IDC_ARROW);
     wcex.hbrBackground  = (HBRUSH)(COLOR_WINDOW+1);
     // header menu, removed for now
-    // wcex.lpszMenuName   = MAKEINTRESOURCEW(IDC_SIVIKGL);
+    wcex.lpszMenuName   = MAKEINTRESOURCEW(IDC_SIVIKGL);
     wcex.lpszClassName  = szWindowClass;
     wcex.hIconSm        = LoadIcon(wcex.hInstance, MAKEINTRESOURCE(IDI_SMALL));
 
@@ -141,6 +144,23 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
    UpdateWindow(hWnd);
 
    return TRUE;
+}
+
+std::optional <std::filesystem::path> promptForObjFile(HWND owner)
+{
+    wchar_t file[MAX_PATH] = L"";
+
+    OPENFILENAMEW ofn{};
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = owner;
+    ofn.lpstrFilter = L"Wavefront OBJ (*.obj)\0*.obj\0All files (*.*)\0*.*\0";
+    ofn.lpstrFile = file;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.lpstrDefExt = L"obj";
+    ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+
+    if (!GetOpenFileNameW(&ofn)) return std::nullopt;
+    return std::filesystem::path(file);
 }
 
 //
@@ -199,6 +219,27 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         case IDM_ABOUT:
             DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
             break;
+        case IDM_IMPORT_OBJ: {
+            auto path = promptForObjFile(hWnd);
+            if (path)
+            {
+                try
+                {
+                    Mesh mesh = objParser.loadObj(path.value());
+                    app.addMesh(mesh);
+                    app.addInstance(Instance{
+                        static_cast<int>(app.getMeshes().size()) - 1,
+                        sgl::translate({ 0.f, 4.f, 4.f }),
+                        sgl::Color{ 0.5f, 0.5f, 0.5f }
+                        });
+                }
+                catch (const std::exception& e)
+                {
+                    MessageBoxA(hWnd, e.what(), "OBJ import failed", MB_OK | MB_ICONERROR);
+                }
+            }
+            break;
+        }
         case IDM_EXIT:
             DestroyWindow(hWnd);
             break;

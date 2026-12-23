@@ -8,7 +8,7 @@
 
 struct Camera
 {
-	sgl::Vec3 position = { -2.f, 0.f, 0.f };
+	sgl::Vec3 position = { 0.f, 0.f, 0.f };
 	float yaw = 0.f;
 	float pitch = 0.f;
 };
@@ -44,4 +44,10 @@ struct App
 	void blit(HDC hdc);
 
 	void present(HWND window);
+
+	std::vector<Mesh> getMeshes() { return meshes; }
+	std::vector<Instance> getInstances() { return instances; }
+
+	void addMesh(Mesh mesh) { meshes.push_back(mesh); }
+	void addInstance(Instance instance) { instances.push_back(instance); }
 };

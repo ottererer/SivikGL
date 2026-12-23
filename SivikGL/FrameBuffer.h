@@ -19,7 +19,7 @@ namespace sgl
 
 		void clear() {
 			for (int i = 0; i < pixels.size(); ++i) {
-				pixels[i] = 0xFFFFFFFF;
+				pixels[i] = sgl::Color{ 63, 63, 63 }.get();
 				depth[i] = 0.f;
 			}
 		}

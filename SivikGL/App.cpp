@@ -5,7 +5,7 @@ void App::setup()
 	camera = Camera{};
 	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight());
 
-	light = Light{ sgl::Vec3{ 4.f, 2.f, 1.f }, sgl::Color{ 1.f, 1.f, 1.f } };
+	light = Light{ sgl::Vec3{ 0.f, 0.f, 0.f }, sgl::Color{ 1.f, 1.f, 1.f } };
 
 	Mesh plane;
 	plane.vertices = {
@@ -33,7 +33,7 @@ void App::setup()
 	};
 	meshes.push_back(cube);
 
-	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
+	instances.push_back(Instance{ 1, sgl::translate({ -2.f, 0.f, 4.f }), sgl::Color{ 1.f, 1.f, 0.5f } });
 
 	Mesh tetrahedron;
 	tetrahedron.vertices = {
@@ -44,7 +44,7 @@ void App::setup()
 	};
 	meshes.push_back(tetrahedron);
 
-	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }), sgl::Color{ 0.5f, 0.5f, 0.5f } });
+	instances.push_back(Instance{ 2, sgl::translate({ 2.f, 0.f, 4.f }), sgl::Color{ 1.f, 0.5f, 1.f } });
 }
 
 void App::update(HWND window, float deltaTime)
@@ -75,6 +75,7 @@ void App::update(HWND window, float deltaTime)
 	if (keys['D']) camera.position = camera.position + right * speed * deltaTime;
 	if (keys['Q']) camera.position = camera.position - up * speed * deltaTime;
 	if (keys['E']) camera.position = camera.position + up * speed * deltaTime;
+	light.position = camera.position;
 
 	viewProjection = sgl::pinhole(focalLength, frameBuffer.getWidth(), frameBuffer.getHeight()) * viewMatrix;
 
